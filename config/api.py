@@ -16,24 +16,14 @@ if not hasattr(ControllerBoundRouter, "template"):
 api = NinjaExtraAPI(
     title="Django Ninja Auth API",
     version="1.0.0",
-    description="API de autenticação JWT, recuperação via OTP e gestão de usuários com Django Ninja e Scalar",
+    description="API v1 de autenticação JWT, recuperação via OTP e gestão de usuários com Django Ninja e Scalar",
     docs=ScalarViewer(ScalarConfig(layout="classic")),
 )
 
-# JWT endpoints: /api/token/pair, /api/token/refresh, /api/token/verify
+# JWT endpoints: /api/v1/token/pair, /api/v1/token/refresh, /api/v1/token/verify
 api.register_controllers(NinjaJWTDefaultController)
 
-
-@api.get("/health", tags=["System"])
-def health_check(request):
-    """Health check endpoint."""
-    return {
-        "status": "healthy",
-        "service": "django-ninja-auth",
-    }
-
-
-# Register modular routers
+# Register modular v1 routers
 api.add_router("/auth", accounts_router)
 api.add_router("/admin/users", admin_users_router)
 api.add_router("/core", core_router)

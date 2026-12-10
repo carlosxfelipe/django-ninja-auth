@@ -33,7 +33,7 @@ uv run python manage.py seed_users
 ./run.sh
 ```
 
-O script `run.sh` libera a porta `8000` se ocupada, aplica migrações pendentes, abre `/api/docs` e inicia o servidor em `0.0.0.0:8000` (atendendo navegador local, emuladores e dispositivos na rede).
+O script `run.sh` libera a porta `8000` se ocupada, aplica migrações pendentes, abre `/api/v1/docs` e inicia o servidor em `0.0.0.0:8000` (atendendo navegador local, emuladores e dispositivos na rede).
 
 Para popular usuários de demonstração e superuser (`admin@example.com` / `password123`), rode o script independente:
 
@@ -64,43 +64,43 @@ uv run python manage.py test
 
 ### Documentação e Sistema
 
-| Método | Rota                | Autenticação  | Descrição                             |
-| ------ | ------------------- | ------------- | ------------------------------------- |
-| `GET`  | `/api/docs`         | Pública       | Documentação interativa (Scalar)      |
-| `GET`  | `/api/openapi.json` | Pública       | Especificação OpenAPI                 |
-| `GET`  | `/api/health`       | Pública       | Health check da API                   |
-| `GET`  | `/api/core/ping`    | Pública       | Endpoint de teste do módulo `core`    |
-| `GET`  | `/panel/`           | Sessão Django | Painel web administrativo (Templates) |
-| `GET`  | `/admin/`           | Sessão Django | Painel administrativo do Django       |
+| Método | Rota                   | Autenticação  | Descrição                               |
+| ------ | ---------------------- | ------------- | --------------------------------------- |
+| `GET`  | `/api/health`          | Pública       | Health check global (sem versionamento) |
+| `GET`  | `/api/v1/docs`         | Pública       | Documentação interativa (Scalar)        |
+| `GET`  | `/api/v1/openapi.json` | Pública       | Especificação OpenAPI                   |
+| `GET`  | `/api/v1/core/ping`    | Pública       | Endpoint de teste do módulo `core`      |
+| `GET`  | `/panel/`              | Sessão Django | Painel web administrativo (Templates)   |
+| `GET`  | `/admin/`              | Sessão Django | Painel administrativo do Django         |
 
-### Autenticação e Perfil (`/api/auth`)
+### Autenticação e Perfil (`/api/v1/auth`)
 
-| Método  | Rota                        | Autenticação | Descrição                                                                |
-| ------- | --------------------------- | ------------ | ------------------------------------------------------------------------ |
-| `POST`  | `/api/auth/register`        | Pública      | Cadastra novo usuário e retorna `{ access, refresh, user }`              |
-| `POST`  | `/api/auth/login`           | Pública      | Autentica com `email` e `password` e retorna `{ access, refresh, user }` |
-| `POST`  | `/api/auth/forgot-password` | Pública      | Envia código OTP de 6 dígitos por e-mail para recuperação de senha       |
-| `POST`  | `/api/auth/reset-password`  | Pública      | Valida código OTP, redefine a senha e revoga sessões JWT                 |
-| `POST`  | `/api/auth/refresh`         | Pública      | Renova o `access` token e rotaciona o `refresh` token                    |
-| `POST`  | `/api/auth/logout`          | Pública      | Revoga o `refresh` token (blacklist)                                     |
-| `GET`   | `/api/auth/me`              | Bearer JWT   | Retorna o perfil do usuário autenticado                                  |
-| `PATCH` | `/api/auth/me`              | Bearer JWT   | Atualiza parcialmente o perfil do usuário autenticado                    |
+| Método  | Rota                           | Autenticação | Descrição                                                                |
+| ------- | ------------------------------ | ------------ | ------------------------------------------------------------------------ |
+| `POST`  | `/api/v1/auth/register`        | Pública      | Cadastra novo usuário e retorna `{ access, refresh, user }`              |
+| `POST`  | `/api/v1/auth/login`           | Pública      | Autentica com `email` e `password` e retorna `{ access, refresh, user }` |
+| `POST`  | `/api/v1/auth/forgot-password` | Pública      | Envia código OTP de 6 dígitos por e-mail para recuperação de senha       |
+| `POST`  | `/api/v1/auth/reset-password`  | Pública      | Valida código OTP, redefine a senha e revoga sessões JWT                 |
+| `POST`  | `/api/v1/auth/refresh`         | Pública      | Renova o `access` token e rotaciona o `refresh` token                    |
+| `POST`  | `/api/v1/auth/logout`          | Pública      | Revoga o `refresh` token (blacklist)                                     |
+| `GET`   | `/api/v1/auth/me`              | Bearer JWT   | Retorna o perfil do usuário autenticado                                  |
+| `PATCH` | `/api/v1/auth/me`              | Bearer JWT   | Atualiza parcialmente o perfil do usuário autenticado                    |
 
 ### Tokens JWT padrão (`django-ninja-jwt`)
 
-| Método | Rota                 | Autenticação | Descrição                                                      |
-| ------ | -------------------- | ------------ | -------------------------------------------------------------- |
-| `POST` | `/api/token/pair`    | Pública      | Gera par `access` / `refresh` a partir de `email` e `password` |
-| `POST` | `/api/token/refresh` | Pública      | Renova o par de tokens usando o `refresh` token                |
-| `POST` | `/api/token/verify`  | Pública      | Verifica a validade de um token JWT                            |
+| Método | Rota                    | Autenticação | Descrição                                                      |
+| ------ | ----------------------- | ------------ | -------------------------------------------------------------- |
+| `POST` | `/api/v1/token/pair`    | Pública      | Gera par `access` / `refresh` a partir de `email` e `password` |
+| `POST` | `/api/v1/token/refresh` | Pública      | Renova o par de tokens usando o `refresh` token                |
+| `POST` | `/api/v1/token/verify`  | Pública      | Verifica a validade de um token JWT                            |
 
-### Gestão Administrativa (`/api/admin/users`)
+### Gestão Administrativa (`/api/v1/admin/users`)
 
-| Método   | Rota                                         | Autenticação       | Descrição                                                         |
-| -------- | -------------------------------------------- | ------------------ | ----------------------------------------------------------------- |
-| `GET`    | `/api/admin/users`                           | Bearer JWT (Admin) | Lista usuários com busca (`q`), filtros e paginação               |
-| `GET`    | `/api/admin/users/{user_id}`                 | Bearer JWT (Admin) | Detalhes completos do usuário (idade quando informada e sessões)  |
-| `PATCH`  | `/api/admin/users/{user_id}`                 | Bearer JWT (Admin) | Atualiza perfil e flags (`is_active`, `is_staff`, `is_superuser`) |
-| `POST`   | `/api/admin/users/{user_id}/reset-password`  | Bearer JWT (Admin) | Redefine a senha do usuário (com opção de revogar sessões)        |
-| `POST`   | `/api/admin/users/{user_id}/revoke-sessions` | Bearer JWT (Admin) | Coloca os refresh tokens do usuário na blacklist                  |
-| `DELETE` | `/api/admin/users/{user_id}`                 | Bearer JWT (Admin) | Exclui o usuário (bloqueia autoexclusão)                          |
+| Método   | Rota                                            | Autenticação       | Descrição                                                         |
+| -------- | ----------------------------------------------- | ------------------ | ----------------------------------------------------------------- |
+| `GET`    | `/api/v1/admin/users`                           | Bearer JWT (Admin) | Lista usuários com busca (`q`), filtros e paginação               |
+| `GET`    | `/api/v1/admin/users/{user_id}`                 | Bearer JWT (Admin) | Detalhes completos do usuário (idade quando informada e sessões)  |
+| `PATCH`  | `/api/v1/admin/users/{user_id}`                 | Bearer JWT (Admin) | Atualiza perfil e flags (`is_active`, `is_staff`, `is_superuser`) |
+| `POST`   | `/api/v1/admin/users/{user_id}/reset-password`  | Bearer JWT (Admin) | Redefine a senha do usuário (com opção de revogar sessões)        |
+| `POST`   | `/api/v1/admin/users/{user_id}/revoke-sessions` | Bearer JWT (Admin) | Coloca os refresh tokens do usuário na blacklist                  |
+| `DELETE` | `/api/v1/admin/users/{user_id}`                 | Bearer JWT (Admin) | Exclui o usuário (bloqueia autoexclusão)                          |

@@ -80,12 +80,12 @@ if ! "${PY_RUN[@]}" manage.py migrate --check >/dev/null 2>&1; then
   "${PY_RUN[@]}" manage.py migrate
 fi
 
-# 3. Abre a documentação (/api/docs) assim que o servidor estiver respondendo
+# 3. Abre a documentação (/api/v1/docs) assim que o servidor estiver respondendo
 BROWSER_HOST="$HOST"
 if [[ "$BROWSER_HOST" == "0.0.0.0" || "$BROWSER_HOST" == "::" ]]; then
   BROWSER_HOST="127.0.0.1"
 fi
-DOCS_URL="http://${BROWSER_HOST}:${PORT}/api/docs"
+DOCS_URL="http://${BROWSER_HOST}:${PORT}/api/v1/docs"
 HEALTH_URL="http://${BROWSER_HOST}:${PORT}/api/health"
 
 OPENER_PID=""

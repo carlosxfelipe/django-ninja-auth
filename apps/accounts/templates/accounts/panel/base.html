@@ -359,7 +359,7 @@
         <span class="panel-user-label">Conectado como <strong>{{ request.user.email }}</strong></span>
         <a href="{% url 'panel:user_list' %}">Usuários</a>
         <a href="/admin/">Django Admin</a>
-        <a href="/api/docs">Docs API</a>
+        <a href="/api/v1/docs">Docs API</a>
         <form method="post" action="{% url 'panel:logout' %}" style="display:inline;">
           {% csrf_token %}
           <button type="submit">Sair</button>

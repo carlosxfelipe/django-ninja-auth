@@ -31,5 +31,5 @@ uv run python manage.py test
   - `./fmt.sh` formats Python (`ruff`), non-template web/Markdown files (`prettier`), and shell scripts (`shfmt`).
   - Never run Prettier on Django HTML templates (`**/templates/**/*.html` is ignored in `.prettierignore` and skipped by `fmt.sh`).
 - **Database & scripts:**
-  - `./run.sh` clears port `8000`, applies pending migrations, opens `/api/docs`, and runs `manage.py runserver 0.0.0.0:8000`.
+  - `./run.sh` clears port `8000`, applies pending migrations, opens `/api/v1/docs`, and runs `manage.py runserver 0.0.0.0:8000`.
   - `./seed.sh` runs independently to apply migrations and interactively prompt for `seed_users` and `seed_superuser`.
