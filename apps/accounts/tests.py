@@ -424,6 +424,7 @@ class AuthApiTests(TestCase):
 
         docs_res = self.client.get("/api/v1/docs")
         self.assertEqual(docs_res.status_code, 200)
+        self.assertContains(docs_res, "/api/v1/openapi.json")
 
         schema_res = self.client.get("/api/v1/openapi.json")
         self.assertEqual(schema_res.status_code, 200)

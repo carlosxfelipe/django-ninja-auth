@@ -3,23 +3,138 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{% block title %}Painel Administrativo{% endblock %} · Django Ninja Auth</title>
+  <title>{% block title %}Painel Administrativo{% endblock %}</title>
+  <script>
+    (function () {
+      var mode = localStorage.getItem("theme");
+      if (mode !== "light" && mode !== "dark" && mode !== "auto") {
+        mode = "auto";
+      }
+      document.documentElement.dataset.theme = mode;
+    })();
+  </script>
   <style>
     :root {
+      color-scheme: light;
       --dj-primary: #417690;
       --dj-primary-dark: #205067;
+      --dj-header-bg: #417690;
+      --dj-breadcrumbs-bg: #205067;
       --dj-accent: #f5dd5d;
       --dj-bg: #f8f9fa;
       --dj-surface: #ffffff;
+      --dj-surface-alt: #f1f5f8;
+      --dj-card-header-fg: #205067;
+      --dj-table-head-bg: #f6f8fa;
+      --dj-table-hover-bg: #fafbfc;
       --dj-border: #e1e4e8;
+      --dj-input-border: #cccccc;
+      --dj-input-bg: #ffffff;
+      --dj-link: #417690;
       --dj-text: #333333;
       --dj-muted: #666666;
+      --dj-btn-primary: #417690;
+      --dj-btn-primary-hover: #205067;
+      --dj-btn-secondary-bg: #ffffff;
+      --dj-btn-secondary-hover: #f3f4f6;
+      --dj-btn-danger: #ba2121;
+      --dj-btn-danger-hover: #961919;
       --dj-success: #2e7d32;
       --dj-success-bg: #edf7ed;
+      --dj-success-border: #b7dfb9;
       --dj-warning: #8a5300;
       --dj-warning-bg: #fff8e1;
+      --dj-warning-border: #f3d19e;
       --dj-danger: #ba2121;
       --dj-danger-bg: #fdecea;
+      --dj-danger-border: #f5c2c7;
+      --dj-info-fg: #205067;
+      --dj-info-bg: #e8f1f8;
+      --dj-badge-muted-fg: #555555;
+      --dj-badge-muted-bg: #eceff1;
+      --dj-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23555555' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --dj-primary: #417690;
+        --dj-primary-dark: #264b5d;
+        --dj-header-bg: #417690;
+        --dj-breadcrumbs-bg: #264b5d;
+        --dj-bg: #121212;
+        --dj-surface: #1b1b1b;
+        --dj-surface-alt: #212121;
+        --dj-card-header-fg: #e0e0e0;
+        --dj-table-head-bg: #212121;
+        --dj-table-hover-bg: #252525;
+        --dj-border: #353535;
+        --dj-input-border: #444444;
+        --dj-input-bg: #121212;
+        --dj-link: #81d4fa;
+        --dj-text: #eeeeee;
+        --dj-muted: #b5b5b5;
+        --dj-btn-primary: #417690;
+        --dj-btn-primary-hover: #2d5970;
+        --dj-btn-secondary-bg: #262626;
+        --dj-btn-secondary-hover: #323232;
+        --dj-btn-danger: #ba2121;
+        --dj-btn-danger-hover: #961919;
+        --dj-success: #81c784;
+        --dj-success-bg: #0f2e16;
+        --dj-success-border: #1e562a;
+        --dj-warning: #ffd54f;
+        --dj-warning-bg: #3b2607;
+        --dj-warning-border: #6b450e;
+        --dj-danger: #ef9a9a;
+        --dj-danger-bg: #3e1111;
+        --dj-danger-border: #732020;
+        --dj-info-fg: #81d4fa;
+        --dj-info-bg: #163042;
+        --dj-badge-muted-fg: #cccccc;
+        --dj-badge-muted-bg: #2c2c2c;
+        --dj-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23d0d0d0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --dj-primary: #417690;
+      --dj-primary-dark: #264b5d;
+      --dj-header-bg: #417690;
+      --dj-breadcrumbs-bg: #264b5d;
+      --dj-bg: #121212;
+      --dj-surface: #1b1b1b;
+      --dj-surface-alt: #212121;
+      --dj-card-header-fg: #e0e0e0;
+      --dj-table-head-bg: #212121;
+      --dj-table-hover-bg: #252525;
+      --dj-border: #353535;
+      --dj-input-border: #444444;
+      --dj-input-bg: #121212;
+      --dj-link: #81d4fa;
+      --dj-text: #eeeeee;
+      --dj-muted: #b5b5b5;
+      --dj-btn-primary: #417690;
+      --dj-btn-primary-hover: #2d5970;
+      --dj-btn-secondary-bg: #262626;
+      --dj-btn-secondary-hover: #323232;
+      --dj-btn-danger: #ba2121;
+      --dj-btn-danger-hover: #961919;
+      --dj-success: #81c784;
+      --dj-success-bg: #0f2e16;
+      --dj-success-border: #1e562a;
+      --dj-warning: #ffd54f;
+      --dj-warning-bg: #3b2607;
+      --dj-warning-border: #6b450e;
+      --dj-danger: #ef9a9a;
+      --dj-danger-bg: #3e1111;
+      --dj-danger-border: #732020;
+      --dj-info-fg: #81d4fa;
+      --dj-info-bg: #163042;
+      --dj-badge-muted-fg: #cccccc;
+      --dj-badge-muted-bg: #2c2c2c;
+      --dj-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23d0d0d0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
     }
 
     * { box-sizing: border-box; }
@@ -34,13 +149,13 @@
     }
 
     a {
-      color: var(--dj-primary);
+      color: var(--dj-link);
       text-decoration: none;
     }
     a:hover { text-decoration: underline; }
 
     .panel-header {
-      background: var(--dj-primary);
+      background: var(--dj-header-bg);
       color: #ffffff;
       padding: 12px 24px;
       display: flex;
@@ -57,6 +172,13 @@
       text-decoration: none;
     }
     .panel-brand:hover { text-decoration: none; opacity: 0.92; }
+
+    .panel-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
 
     .panel-nav {
       display: flex;
@@ -82,8 +204,41 @@
       color: rgba(255, 255, 255, 0.85);
     }
 
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: #ffffff;
+      cursor: pointer;
+      line-height: 1;
+      opacity: 0.9;
+    }
+    .theme-toggle:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .theme-toggle svg {
+      display: none;
+      width: 20px;
+      height: 20px;
+    }
+    html[data-theme="auto"] .theme-toggle .theme-icon-auto,
+    html:not([data-theme]) .theme-toggle .theme-icon-auto {
+      display: block;
+    }
+    html[data-theme="light"] .theme-toggle .theme-icon-light {
+      display: block;
+    }
+    html[data-theme="dark"] .theme-toggle .theme-icon-dark {
+      display: block;
+    }
+
     .panel-breadcrumbs {
-      background: var(--dj-primary-dark);
+      background: var(--dj-breadcrumbs-bg);
       color: rgba(255, 255, 255, 0.8);
       padding: 8px 24px;
       font-size: 12px;
@@ -123,14 +278,14 @@
       overflow: hidden;
     }
     .card-header {
-      background: #f1f5f8;
+      background: var(--dj-surface-alt);
       border-bottom: 1px solid var(--dj-border);
       padding: 10px 16px;
       font-weight: 600;
       font-size: 13px;
       text-transform: uppercase;
       letter-spacing: 0.03em;
-      color: var(--dj-primary-dark);
+      color: var(--dj-card-header-fg);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -153,16 +308,16 @@
       line-height: 1.2;
     }
     .btn:hover { text-decoration: none; }
-    .btn-primary { background: var(--dj-primary); color: #ffffff; }
-    .btn-primary:hover { background: var(--dj-primary-dark); }
+    .btn-primary { background: var(--dj-btn-primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--dj-btn-primary-hover); }
     .btn-secondary {
-      background: #ffffff;
+      background: var(--dj-btn-secondary-bg);
       color: var(--dj-text);
       border-color: var(--dj-border);
     }
-    .btn-secondary:hover { background: #f3f4f6; }
-    .btn-danger { background: var(--dj-danger); color: #ffffff; }
-    .btn-danger:hover { background: #961919; }
+    .btn-secondary:hover { background: var(--dj-btn-secondary-hover); }
+    .btn-danger { background: var(--dj-btn-danger); color: #ffffff; }
+    .btn-danger:hover { background: var(--dj-btn-danger-hover); }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
 
     .messages {
@@ -180,17 +335,17 @@
     }
     .message.success {
       background: var(--dj-success-bg);
-      border-color: #b7dfb9;
+      border-color: var(--dj-success-border);
       color: var(--dj-success);
     }
     .message.warning {
       background: var(--dj-warning-bg);
-      border-color: #f3d19e;
+      border-color: var(--dj-warning-border);
       color: var(--dj-warning);
     }
     .message.error {
       background: var(--dj-danger-bg);
-      border-color: #f5c2c7;
+      border-color: var(--dj-danger-border);
       color: var(--dj-danger);
     }
 
@@ -236,15 +391,25 @@
     select {
       width: 100%;
       padding: 7px 10px;
-      border: 1px solid #cccccc;
+      border: 1px solid var(--dj-input-border);
       border-radius: 4px;
       font: inherit;
-      background: #ffffff;
+      background-color: var(--dj-input-bg);
       color: var(--dj-text);
+    }
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 34px;
+      background-image: var(--dj-select-arrow);
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 14px 14px;
+      cursor: pointer;
     }
     input:focus, select:focus {
       outline: none;
-      border-color: var(--dj-primary);
+      border-color: var(--dj-link);
     }
 
     .errorlist {
@@ -272,13 +437,13 @@
       vertical-align: middle;
     }
     th {
-      background: #f6f8fa;
+      background: var(--dj-table-head-bg);
       font-weight: 600;
       font-size: 12px;
       color: var(--dj-muted);
       white-space: nowrap;
     }
-    tr:hover td { background: #fafbfc; }
+    tr:hover td { background: var(--dj-table-hover-bg); }
 
     .badge {
       display: inline-block;
@@ -291,8 +456,8 @@
     .badge-success { background: var(--dj-success-bg); color: var(--dj-success); }
     .badge-danger { background: var(--dj-danger-bg); color: var(--dj-danger); }
     .badge-warning { background: var(--dj-warning-bg); color: var(--dj-warning); }
-    .badge-info { background: #e8f1f8; color: var(--dj-primary-dark); }
-    .badge-muted { background: #eceff1; color: #555555; }
+    .badge-info { background: var(--dj-info-bg); color: var(--dj-info-fg); }
+    .badge-muted { background: var(--dj-badge-muted-bg); color: var(--dj-badge-muted-fg); }
 
     .pagination {
       display: flex;
@@ -353,19 +518,40 @@
 </head>
 <body>
   <header class="panel-header">
-    <a class="panel-brand" href="{% url 'panel:user_list' %}">Django Ninja Auth · Painel Administrativo</a>
-    {% if request.user.is_authenticated %}
-      <nav class="panel-nav">
-        <span class="panel-user-label">Conectado como <strong>{{ request.user.email }}</strong></span>
-        <a href="{% url 'panel:user_list' %}">Usuários</a>
-        <a href="/admin/">Django Admin</a>
-        <a href="/api/v1/docs">Docs API</a>
-        <form method="post" action="{% url 'panel:logout' %}" style="display:inline;">
-          {% csrf_token %}
-          <button type="submit">Sair</button>
-        </form>
-      </nav>
-    {% endif %}
+    <a class="panel-brand" href="{% url 'panel:user_list' %}">Painel Administrativo</a>
+    <div class="panel-header-actions">
+      {% if request.user.is_authenticated %}
+        <nav class="panel-nav">
+          <span class="panel-user-label">Conectado como <strong>{{ request.user.email }}</strong></span>
+          <a href="{% url 'panel:user_list' %}">Usuários</a>
+          <a href="/admin/">Django Admin</a>
+          <a href="/api/v1/docs">Docs API</a>
+          <form method="post" action="{% url 'panel:logout' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit">Sair</button>
+          </form>
+        </nav>
+      {% endif %}
+      <button type="button" class="theme-toggle" id="panel-theme-toggle" aria-label="Alternar tema" title="Alternar tema">
+        <svg class="theme-icon-auto" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 18V4a8 8 0 0 1 0 16Z" />
+        </svg>
+        <svg class="theme-icon-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5"></circle>
+          <line x1="12" y1="2" x2="12" y2="4.5"></line>
+          <line x1="12" y1="19.5" x2="12" y2="22"></line>
+          <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line>
+          <line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line>
+          <line x1="2" y1="12" x2="4.5" y2="12"></line>
+          <line x1="19.5" y1="12" x2="22" y2="12"></line>
+          <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line>
+          <line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>
+        </svg>
+        <svg class="theme-icon-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
   </header>
 
   {% block breadcrumbs %}{% endblock %}
@@ -381,5 +567,49 @@
 
     {% block content %}{% endblock %}
   </main>
+
+  <script>
+    (function () {
+      var labels = {
+        auto: "Sistema",
+        light: "Claro",
+        dark: "Escuro"
+      };
+      var btn = document.getElementById("panel-theme-toggle");
+
+      function setTheme(mode) {
+        if (mode !== "light" && mode !== "dark" && mode !== "auto") {
+          mode = "auto";
+        }
+        document.documentElement.dataset.theme = mode;
+        localStorage.setItem("theme", mode);
+        if (btn) {
+          var text = "Alternar tema (atual: " + labels[mode] + ")";
+          btn.setAttribute("title", text);
+          btn.setAttribute("aria-label", text);
+        }
+      }
+
+      function cycleTheme() {
+        var currentTheme = localStorage.getItem("theme") || "auto";
+        var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+        if (prefersDark) {
+          if (currentTheme === "auto") setTheme("light");
+          else if (currentTheme === "light") setTheme("dark");
+          else setTheme("auto");
+        } else {
+          if (currentTheme === "auto") setTheme("dark");
+          else if (currentTheme === "dark") setTheme("light");
+          else setTheme("auto");
+        }
+      }
+
+      setTheme(localStorage.getItem("theme") || "auto");
+      if (btn) {
+        btn.addEventListener("click", cycleTheme);
+      }
+    })();
+  </script>
 </body>
 </html>

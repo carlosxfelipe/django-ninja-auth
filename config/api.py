@@ -17,7 +17,13 @@ api = NinjaExtraAPI(
     title="Django Ninja Auth API",
     version="1.0.0",
     description="API v1 de autenticação JWT, recuperação via OTP e gestão de usuários com Django Ninja e Scalar",
-    docs=ScalarViewer(ScalarConfig(layout="classic")),
+    docs=ScalarViewer(
+        ScalarConfig(
+            title="Django Ninja Auth API",
+            layout="classic",
+            openapi_url="/api/v1/openapi.json",
+        )
+    ),
 )
 
 # JWT endpoints: /api/v1/token/pair, /api/v1/token/refresh, /api/v1/token/verify
