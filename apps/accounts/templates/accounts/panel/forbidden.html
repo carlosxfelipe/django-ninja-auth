@@ -1,0 +1,23 @@
+{% extends "accounts/panel/base.html" %}
+
+{% block title %}Acesso negado{% endblock %}
+
+{% block content %}
+  <div style="max-width: 520px; margin: 48px auto;">
+    <div class="card">
+      <div class="card-header">Acesso restrito</div>
+      <div class="card-body">
+        <p style="margin-top: 0;">
+          Sua conta (<strong>{{ request.user.email }}</strong>) não possui permissão de equipe ou superusuário para acessar este painel.
+        </p>
+        <div class="actions-row">
+          <form method="post" action="{% url 'panel:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">Sair e entrar com outra conta</button>
+          </form>
+          <a href="/api/docs" class="btn btn-secondary">Ir para Docs API</a>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

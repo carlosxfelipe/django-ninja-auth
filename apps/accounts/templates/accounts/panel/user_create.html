@@ -1,0 +1,72 @@
+{% extends "accounts/panel/base.html" %}
+
+{% block title %}Novo usuário{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="panel-breadcrumbs">
+    <a href="{% url 'panel:user_list' %}">Início</a> ›
+    <a href="{% url 'panel:user_list' %}">Usuários</a> › Novo usuário
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Novo usuário</h1>
+      <p class="page-subtitle">Cadastre uma nova conta diretamente pelo painel</p>
+    </div>
+    <a href="{% url 'panel:user_list' %}" class="btn btn-secondary">Voltar</a>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Dados da conta</div>
+    <div class="card-body">
+      {% if form.non_field_errors %}
+        <ul class="errorlist" style="margin-bottom: 12px;">
+          {% for error in form.non_field_errors %}
+            <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="form-grid">
+          <div class="field">
+            <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+            {{ form.email }}
+            {{ form.email.errors }}
+          </div>
+          <div class="field">
+            <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+            {{ form.name }}
+            {{ form.name.errors }}
+          </div>
+          <div class="field">
+            <label for="{{ form.birth_date.id_for_label }}">{{ form.birth_date.label }}</label>
+            {{ form.birth_date }}
+            {{ form.birth_date.errors }}
+          </div>
+          <div class="field">
+            <label for="{{ form.password1.id_for_label }}">Senha</label>
+            {{ form.password1 }}
+            {{ form.password1.errors }}
+            {% if form.password1.help_text %}
+              <span class="helptext">{{ form.password1.help_text }}</span>
+            {% endif %}
+          </div>
+          <div class="field">
+            <label for="{{ form.password2.id_for_label }}">Confirmar senha</label>
+            {{ form.password2 }}
+            {{ form.password2.errors }}
+          </div>
+        </div>
+
+        <div class="actions-row" style="margin-top: 8px;">
+          <button type="submit" class="btn btn-primary">Criar usuário</button>
+          <a href="{% url 'panel:user_list' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

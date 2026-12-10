@@ -1,0 +1,241 @@
+{% extends "accounts/panel/base.html" %}
+
+{% block title %}{{ target_user.email }}{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="panel-breadcrumbs">
+    <a href="{% url 'panel:user_list' %}">Início</a> ›
+    <a href="{% url 'panel:user_list' %}">Usuários</a> › {{ target_user.email }}
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ target_user.name }}</h1>
+      <p class="page-subtitle">{{ target_user.email }} · ID: {{ target_user.id }}</p>
+    </div>
+    <a href="{% url 'panel:user_list' %}" class="btn btn-secondary">Voltar para lista</a>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-label">Idade</div>
+      <div class="stat-value">
+        {% if age is not None %}
+          {{ age }} anos
+        {% else %}
+          —
+        {% endif %}
+      </div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Sessões ativas</div>
+      <div class="stat-value">{{ active_sessions }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Último login</div>
+      <div class="stat-value" style="font-size: 14px; margin-top: 6px;">
+        {% if target_user.last_login %}
+          {{ target_user.last_login|date:"d/m/Y H:i" }}
+        {% else %}
+          Nunca
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-layout">
+    <div>
+      <div class="card">
+        <div class="card-header">Perfil e permissões</div>
+        <div class="card-body">
+          {% if form.non_field_errors %}
+            <ul class="errorlist" style="margin-bottom: 12px;">
+              {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="form-grid">
+              <div class="field">
+                <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+                {{ form.name }}
+                {{ form.name.errors }}
+              </div>
+              <div class="field">
+                <label for="{{ form.birth_date.id_for_label }}">{{ form.birth_date.label }}</label>
+                {{ form.birth_date }}
+                {{ form.birth_date.errors }}
+              </div>
+            </div>
+
+            <div class="field-checkbox">
+              {{ form.is_active }}
+              <label for="{{ form.is_active.id_for_label }}">{{ form.is_active.label }}</label>
+            </div>
+            <div class="field-checkbox">
+              {{ form.is_staff }}
+              <label for="{{ form.is_staff.id_for_label }}">{{ form.is_staff.label }}</label>
+            </div>
+            <div class="field-checkbox">
+              {{ form.is_superuser }}
+              <label for="{{ form.is_superuser.id_for_label }}">{{ form.is_superuser.label }}</label>
+            </div>
+
+            <div class="actions-row" style="margin-top: 12px;">
+              <button type="submit" class="btn btn-primary">Salvar alterações</button>
+              <a href="{% url 'panel:user_detail' target_user.id %}" class="btn btn-secondary">Descartar</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span>Sessões JWT ({{ token_rows|length }})</span>
+          <form method="post" action="{% url 'panel:user_revoke_sessions' target_user.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary btn-sm">Revogar todas as sessões</button>
+          </form>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>JTI</th>
+                <th>Criado em</th>
+                <th>Expira em</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for token in token_rows %}
+                <tr>
+                  <td><code>{{ token.jti }}</code></td>
+                  <td>
+                    {% if token.created_at %}
+                      {{ token.created_at|date:"d/m/Y H:i" }}
+                    {% else %}
+                      —
+                    {% endif %}
+                  </td>
+                  <td>{{ token.expires_at|date:"d/m/Y H:i" }}</td>
+                  <td>
+                    {% if token.is_blacklisted %}
+                      <span class="badge badge-danger">Revogado</span>
+                    {% elif token.is_expired %}
+                      <span class="badge badge-muted">Expirado</span>
+                    {% else %}
+                      <span class="badge badge-success">Ativo</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="4" style="text-align: center; color: var(--dj-muted); padding: 20px;">
+                    Nenhuma sessão JWT registrada para este usuário.
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span>Códigos de recuperação (OTP) ({{ otp_rows|length }})</span>
+          <form method="post" action="{% url 'panel:user_send_otp' target_user.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary btn-sm">Enviar código OTP</button>
+          </form>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Criado em</th>
+                <th>Expira em</th>
+                <th>Tentativas</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for otp in otp_rows %}
+                <tr>
+                  <td>{{ otp.created_at|date:"d/m/Y H:i" }}</td>
+                  <td>{{ otp.expires_at|date:"d/m/Y H:i" }}</td>
+                  <td>{{ otp.attempts }} / {{ otp.max_attempts }}</td>
+                  <td>
+                    {% if otp.status == "active" %}
+                      <span class="badge badge-success">Ativo</span>
+                    {% elif otp.status == "used" %}
+                      <span class="badge badge-muted">Usado</span>
+                    {% elif otp.status == "locked" %}
+                      <span class="badge badge-danger">Bloqueado</span>
+                    {% else %}
+                      <span class="badge badge-muted">Expirado</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="4" style="text-align: center; color: var(--dj-muted); padding: 20px;">
+                    Nenhum código OTP gerado para este usuário.
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-header">Redefinir senha</div>
+        <div class="card-body">
+          <form method="post" action="{% url 'panel:user_reset_password' target_user.id %}">
+            {% csrf_token %}
+            <div class="field">
+              <label for="{{ password_form.new_password.id_for_label }}">{{ password_form.new_password.label }}</label>
+              {{ password_form.new_password }}
+            </div>
+            <div class="field-checkbox">
+              {{ password_form.revoke_sessions }}
+              <label for="{{ password_form.revoke_sessions.id_for_label }}">{{ password_form.revoke_sessions.label }}</label>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+              Redefinir senha
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">Zona de perigo</div>
+        <div class="card-body">
+          {% if is_self %}
+            <p style="margin: 0; color: var(--dj-muted); font-size: 13px;">
+              Você não pode excluir ou remover os privilégios da sua própria conta conectada.
+            </p>
+          {% else %}
+            <p style="margin-top: 0; color: var(--dj-muted); font-size: 13px;">
+              A exclusão remove permanentemente a conta deste usuário do banco de dados.
+            </p>
+            <form method="post" action="{% url 'panel:user_delete' target_user.id %}" onsubmit="return confirm('Tem certeza que deseja excluir este usuário?');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger" style="width: 100%;">
+                Excluir usuário
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

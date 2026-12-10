@@ -1,0 +1,152 @@
+{% extends "accounts/panel/base.html" %}
+
+{% block title %}Usuários{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="panel-breadcrumbs">
+    <a href="{% url 'panel:user_list' %}">Início</a> › Usuários
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Usuários</h1>
+      <p class="page-subtitle">{{ total_users }} usuário(s) encontrado(s)</p>
+    </div>
+    <a href="{% url 'panel:user_create' %}" class="btn btn-primary">+ Novo usuário</a>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Busca e filtros</div>
+    <div class="card-body">
+      <form method="get" class="filter-form">
+        <div class="field" style="margin-bottom: 0;">
+          <label for="id_q">Buscar (e-mail ou nome)</label>
+          <input id="id_q" type="text" name="q" value="{{ q }}" placeholder="Ex.: maria@..." />
+        </div>
+
+        <div class="field" style="margin-bottom: 0;">
+          <label for="id_is_active">Status da conta</label>
+          <select id="id_is_active" name="is_active">
+            <option value="">Todos</option>
+            <option value="true" {% if is_active == "true" %}selected{% endif %}>Ativos</option>
+            <option value="false" {% if is_active == "false" %}selected{% endif %}>Inativos</option>
+          </select>
+        </div>
+
+        <div class="field" style="margin-bottom: 0;">
+          <label for="id_is_staff">Equipe (staff)</label>
+          <select id="id_is_staff" name="is_staff">
+            <option value="">Todos</option>
+            <option value="true" {% if is_staff == "true" %}selected{% endif %}>Sim</option>
+            <option value="false" {% if is_staff == "false" %}selected{% endif %}>Não</option>
+          </select>
+        </div>
+
+        <div class="field" style="margin-bottom: 0;">
+          <label for="id_is_superuser">Superusuário</label>
+          <select id="id_is_superuser" name="is_superuser">
+            <option value="">Todos</option>
+            <option value="true" {% if is_superuser == "true" %}selected{% endif %}>Sim</option>
+            <option value="false" {% if is_superuser == "false" %}selected{% endif %}>Não</option>
+          </select>
+        </div>
+
+        <div class="actions-row">
+          <button type="submit" class="btn btn-primary">Filtrar</button>
+          <a href="{% url 'panel:user_list' %}" class="btn btn-secondary">Limpar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>E-mail</th>
+            <th>Nome</th>
+            <th>Idade</th>
+            <th>Sessões JWT</th>
+            <th>Status</th>
+            <th>Permissões</th>
+            <th>Último login</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in user_rows %}
+            <tr>
+              <td>
+                <a href="{% url 'panel:user_detail' row.user.id %}"><strong>{{ row.user.email }}</strong></a>
+              </td>
+              <td>{{ row.user.name }}</td>
+              <td>
+                {% if row.age is not None %}
+                  {{ row.age }} anos
+                {% else %}
+                  <span style="color: var(--dj-muted);">—</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if row.active_sessions > 0 %}
+                  <span class="badge badge-info">{{ row.active_sessions }} ativa(s)</span>
+                {% else %}
+                  <span class="badge badge-muted">0</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if row.user.is_active %}
+                  <span class="badge badge-success">Ativo</span>
+                {% else %}
+                  <span class="badge badge-danger">Inativo</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if row.user.is_superuser %}
+                  <span class="badge badge-warning">Superusuário</span>
+                {% elif row.user.is_staff %}
+                  <span class="badge badge-info">Equipe</span>
+                {% else %}
+                  <span class="badge badge-muted">Usuário</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if row.user.last_login %}
+                  {{ row.user.last_login|date:"d/m/Y H:i" }}
+                {% else %}
+                  <span style="color: var(--dj-muted);">Nunca</span>
+                {% endif %}
+              </td>
+              <td>
+                <a href="{% url 'panel:user_detail' row.user.id %}" class="btn btn-secondary btn-sm">Gerenciar</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="8" style="text-align: center; padding: 28px; color: var(--dj-muted);">
+                Nenhum usuário encontrado com os filtros atuais.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+      <div class="pagination">
+        <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        <div class="pagination-links">
+          {% if page_obj.has_previous %}
+            <a class="btn btn-secondary btn-sm" href="?q={{ q|urlencode }}&is_active={{ is_active }}&is_staff={{ is_staff }}&is_superuser={{ is_superuser }}&page={{ page_obj.previous_page_number }}">Anterior</a>
+          {% endif %}
+          {% if page_obj.has_next %}
+            <a class="btn btn-secondary btn-sm" href="?q={{ q|urlencode }}&is_active={{ is_active }}&is_staff={{ is_staff }}&is_superuser={{ is_superuser }}&page={{ page_obj.next_page_number }}">Próxima</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
