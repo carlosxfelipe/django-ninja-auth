@@ -2,28 +2,45 @@
 
 Template reutilizável de autenticação JWT (`django-ninja-jwt`), recuperação de senha via OTP por e-mail, gestão administrativa via API e painel web administrativo, construído com **Django**, **Django Ninja** e documentação interativa **Scalar**.
 
+<p align="center">
+  <img src="preview/scalar.png" alt="Documentação interativa da API no Scalar" width="49%">
+  <img src="preview/panel.png" alt="Painel administrativo de usuários" width="49%">
+</p>
+
 ## Requisitos
 
 - Python `3.14` (conforme `.python-version`)
 - [uv](https://docs.astral.sh/uv/)
 
-## Como rodar após clonar
+## Como rodar
+
+1. Clonar o repositório e entrar na pasta:
 
 ```bash
-cd django_ninja_auth
+git clone https://github.com/carlosxfelipe/django-ninja-auth.git && cd django-ninja-auth
+```
 
-# 1. Instalar dependências e criar o ambiente virtual
+2. Instalar dependências e criar o ambiente virtual:
+
+```bash
 uv sync
+```
 
-# 2. (Opcional) Criar arquivo .env a partir do exemplo
+3. _(Opcional)_ Criar arquivo `.env` a partir do exemplo:
+
+```bash
 cp .env.example .env
+```
 
-# 3. Aplicar as migrações do banco de dados (SQLite)
+4. Aplicar as migrações do banco de dados (SQLite):
+
+```bash
 uv run python manage.py migrate
+```
 
-# 4. (Opcional) Criar contas de demonstração
-#    alice@example.com / password123
-#    bob@example.com / password123
+5. _(Opcional)_ Criar contas de demonstração (`alice@example.com` / `password123` e `bob@example.com` / `password123`):
+
+```bash
 uv run python manage.py seed_users
 ```
 
@@ -104,3 +121,9 @@ uv run python manage.py test
 | `POST`   | `/api/v1/admin/users/{user_id}/reset-password`  | Bearer JWT (Admin) | Redefine a senha do usuário (com opção de revogar sessões)        |
 | `POST`   | `/api/v1/admin/users/{user_id}/revoke-sessions` | Bearer JWT (Admin) | Coloca os refresh tokens do usuário na blacklist                  |
 | `DELETE` | `/api/v1/admin/users/{user_id}`                 | Bearer JWT (Admin) | Exclui o usuário (bloqueia autoexclusão)                          |
+
+## Licença
+
+Este projeto está licenciado sob a [Licença MIT](LICENSE).
+
+Copyright (c) 2026 Carlos Felipe Araújo.
